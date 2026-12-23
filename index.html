@@ -948,6 +948,20 @@ html{
   font-size: 0.85em;
   color: var(--ink-dim);
 }
+
+.event-card.deep-link-highlight{
+  animation: ccwDeepLinkFlash 2.4s ease-out;
+}
+@keyframes ccwDeepLinkFlash {
+  0% { background: rgba(201,161,95,.28); }
+  100% { background: transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .event-card.deep-link-highlight{
+    animation: none;
+    background: rgba(201,161,95,.28);
+  }
+}
   </style>
 </head>
 <body>
@@ -1844,27 +1858,11 @@ html{
           </a>
         </div>
 
-        <details style="margin-bottom:16px;">
-          <summary style="cursor:pointer; font-weight:700; color:var(--accent);">Bank transfer (USD / ACH)</summary>
-          <ul style="list-style:none; padding-left:0; line-height:1.9; color:var(--ink); margin-top:10px; font-size:0.92em;">
-            <li><strong>Account holder:</strong> Jiovany Jhan Carlos Saldaña Gastulo</li>
-            <li>
-              <strong>Account number:</strong> <span style="font-family:monospace;">8332231787</span>
-              <button type="button" class="copy-btn" data-copy="8332231787" style="border:none; background:none; color:var(--accent); cursor:pointer; font-size:0.85em;">📋</button>
-            </li>
-            <li><strong>Account type:</strong> Checking</li>
-            <li>
-              <strong>ACH routing number:</strong> <span style="font-family:monospace;">026073150</span>
-              <button type="button" class="copy-btn" data-copy="026073150" style="border:none; background:none; color:var(--accent); cursor:pointer; font-size:0.85em;">📋</button>
-            </li>
-            <li><strong>Bank:</strong> Community Federal Savings Bank</li>
-            <li><strong>Bank address:</strong> 5 Penn Plaza, 14th Floor, New York, NY 10001, US</li>
-          </ul>
-        </details>
+        <p style="margin-bottom:16px; color:var(--ink-dim); font-size:0.92em;">Bank transfer (USD) details available on request.</p>
 
         <ul style="list-style:none; padding-left:0; line-height:1.8; color:var(--ink);">
           <li><strong>BTC:</strong> <em>1Cy8uxDTQ6CWbxFxAQX88NTHh7EWZc2Z5A</em></li>
-          <li><strong>BNB:</strong> <em>3Lrosc3SFc5N9buFD4SHoHw98Tc11iYidQ</em></li>
+          <li><strong>BNB (BNB Smart Chain / BEP20):</strong> <em style="overflow-wrap:anywhere;">0xc8720598284f01df7ea307f35d4e79471c10f9ea</em></li>
         </ul>
       </div>
     </div>
@@ -1995,6 +1993,7 @@ const WEEKS = getDynamicWeeks();
       let showTodayOnly = true;
 
       let timeMode = localStorage.getItem('ccw_time_mode') || 'lima'; // 'lima' | 'local'
+      let deepLinkHandled = false; // only auto-scroll to a ?event= link once per page load
       const VISITOR_TZ = (() => {
         try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'your timezone'; }
         catch (e) { return 'your timezone'; }
@@ -2047,10 +2046,60 @@ const WEEKS = getDynamicWeeks();
         return diffMin > 0 && diffMin <= 60;
       }
 
+      function eventUrlId(ev) {
+        const slug = String(ev.title || 'event')
+          .normalize('NFD').replace(new RegExp('[̀-ͯ]', 'g'), '') // strip accents
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '')
+          .slice(0, 50);
+        return `${ev.date}_${(ev.time || '').replace(':', '')}_${slug}`;
+      }
+
+      function eventShareUrl(ev) {
+        return `https://ccwacademy.org/?event=${encodeURIComponent(eventUrlId(ev))}`;
+      }
+
       function whatsappShareUrl(ev, dispDate, dispTime) {
         const label = timeMode === 'lima' ? 'Lima time' : 'your local time';
-        const text = `${ev.title}\n${ev.organizer ? '📍 ' + ev.organizer + '\n' : ''}🕐 ${formatDayLabel(dispDate)}, ${dispTime} (${label})\n${ev.link || 'https://ccwacademy.org'}`;
+        const text = `${ev.title}\n${ev.organizer ? '📍 ' + ev.organizer + '\n' : ''}🕐 ${formatDayLabel(dispDate)}, ${dispTime} (${label})\n${eventShareUrl(ev)}`;
         return `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
+      }
+
+      // Scrolls to and briefly highlights the event named by ?event=<id> in the URL,
+      // forcing filters open so the event is guaranteed to be visible.
+      function handleEventDeepLink() {
+        if (deepLinkHandled) return;
+        const target = new URLSearchParams(location.search).get('event');
+        if (!target) return;
+        const match = events.find(ev => eventUrlId(ev) === target);
+        if (!match) return;
+        deepLinkHandled = true;
+
+        showTodayOnly = false;
+        const dayFilterEl = document.getElementById('dayFilter');
+        if (dayFilterEl) dayFilterEl.value = 'all';
+        const todayBtn = document.getElementById('toggleTodayBtn');
+        if (todayBtn) { todayBtn.classList.remove('active'); todayBtn.textContent = 'Today only'; }
+        filterEvents(WEEKS.find(w => w.key === 'current').dayNames);
+
+        setTimeout(() => { // not rAF: it never fires in a background tab
+          const card = Array.from(document.querySelectorAll('#eventsContainer .event-card'))
+            .find(c => c.dataset.eventId === target);
+          if (!card) return;
+          const daySection = card.closest('.day-section');
+          if (daySection) {
+            const dayContent = daySection.querySelector('.day-content');
+            const dayHeader = daySection.querySelector('.day-header');
+            if (dayContent) { dayContent.classList.remove('collapsed'); dayContent.style.maxHeight = 'none'; }
+            if (dayHeader) dayHeader.classList.remove('collapsed');
+          }
+          if (card) {
+            card.scrollIntoView({ behavior: 'instant', block: 'center' });
+            card.classList.add('deep-link-highlight');
+            setTimeout(() => card.classList.remove('deep-link-highlight'), 2600);
+          }
+        }, 0);
       }
 
       function updateTimeModeUI() {
@@ -2081,11 +2130,7 @@ const WEEKS = getDynamicWeeks();
       function buildEventCardHTML(ev, todayStr, icsButtonHTML) {
         const disp = getDisplayInfo(ev);
 
-        const isCertified = (() => {
-          const raw = (ev.certificate || '').toString().trim().toLowerCase();
-          if (!raw) return false;
-          return ['yes', 'y', 'true', '1', 'certified', 'sí', 'si'].includes(raw) || (raw !== 'no' && raw !== 'false' && raw !== '0');
-        })();
+        const isCertified = hasCertificate(ev);
 
         const ongoing = isOngoingEvent(ev);
         const liveSoon = !ongoing && isLiveSoon(ev);
@@ -2276,13 +2321,21 @@ function getField(row, keys) {
       function parseDurationMinutes(x) {
   if (!x) return null;
   const s = String(x).trim().toLowerCase();
+  const valid = n => (Number.isFinite(n) && n > 0 ? Math.round(n) : null);
 
-  // soporta: "60", "60 min", "90 mins", "75 min", "45 minutes"
-  const m = s.match(/(\d+)\s*(min|mins|minute|minutes)?/);
-  if (!m) return null;
+  // Horas: "1h", "1 h", "1h30", "2 h 15 min", "1.5 horas"
+  const h = s.match(/(\d+(?:[.,]\d+)?)\s*(?:horas?|hours?|hrs?|h)(?![a-z])\s*(\d{1,2})?/);
+  if (h) return valid(parseFloat(h[1].replace(',', '.')) * 60 + Number(h[2] || 0));
 
-  const n = parseInt(m[1], 10);
-  return Number.isFinite(n) && n > 0 ? n : null;
+  // Minutos: "60", "60 min", "40–60 minutos" (en un rango se usa el mayor)
+  const m = s.match(/^(?:(\d+)\s*[-–—]\s*)?(\d+)\s*(?:m|min|mins|minutes?|minutos?)?\.?$/);
+  return m ? valid(Number(m[2])) : null;
+}
+
+// Solo cuenta como certificado un "sí" explícito, no "No especificado", "NA", etc.
+function hasCertificate(ev) {
+  const raw = String(ev.certificate || '').trim().toLowerCase();
+  return /^(sí|si|yes|y|true|1|certified|certificate|certificado)(?![a-záéíóúñ0-9])/.test(raw);
 }
 
 // Crea Date real usando offset fijo -05:00 (Perú no usa DST)
@@ -2331,6 +2384,7 @@ function isOngoingEvent(ev) {
       }
 
       function scrollToNearestEvent() {
+        if (deepLinkHandled) return; // don't scroll away from a shared event
         const todayStr = todayStrLima();
         const currentTime = currentTimeLima();
         
@@ -2461,8 +2515,9 @@ function isOngoingEvent(ev) {
 
           dayEvents.forEach(event => {
             const card = document.createElement('div');
-            const icsBtn = `<button class="ics-btn" data-ics="${event.date}__${event.time}__${(event.title || '').replace(/\s+/g, '_')}">.ics</button>`;
+            const icsBtn = `<button class="ics-btn" data-ics="${event.date}__${event.time}__${filteredEvents.indexOf(event)}">.ics</button>`;
             const { html, classes } = buildEventCardHTML(event, todayStr, icsBtn);
+            card.dataset.eventId = eventUrlId(event);
             card.className = classes.join(' ');
             card.innerHTML = html;
             eventsGrid.appendChild(card);
@@ -2478,8 +2533,8 @@ function isOngoingEvent(ev) {
 
         document.querySelectorAll('[data-ics]').forEach(btn => {
           btn.onclick = () => {
-            const [d, t] = btn.dataset.ics.split('__');
-            const ev = filteredEvents.find(e => e.date === d && e.time === t);
+            const [d, t, i] = btn.dataset.ics.split('__');
+            const ev = filteredEvents[Number(i)];
             if (ev) exportICS([ev], `event-${d}-${t.replace(':', '')}.ics`);
           };
         });
@@ -2532,7 +2587,7 @@ function isOngoingEvent(ev) {
           grid.className = 'events-grid';
           list.forEach(ev => {
             const card = document.createElement('div');
-            const icsBtn = `<button class="ics-btn" data-archived-ics="${weekKey}__${ev.date}__${ev.time}">.ics</button>`;
+            const icsBtn = `<button class="ics-btn" data-archived-ics="${weekKey}__${ev.date}__${ev.time}__${data.flat.indexOf(ev)}">.ics</button>`;
             const { html, classes } = buildEventCardHTML(ev, todayStr, icsBtn);
             card.className = classes.join(' ');
             card.innerHTML = html;
@@ -2562,8 +2617,8 @@ function isOngoingEvent(ev) {
         });
         content.querySelectorAll('[data-archived-ics]').forEach(btn => {
           btn.onclick = () => {
-            const [, d, t] = btn.dataset.archivedIcs.split('__');
-            const ev = archive[weekKey].flat.find(e => e.date === d && e.time === t);
+            const [, d, t, i] = btn.dataset.archivedIcs.split('__');
+            const ev = archive[weekKey].flat[Number(i)];
             if (ev) exportICS([ev], `event-${d}-${t.replace(':', '')}.ics`);
           };
         });
@@ -2591,9 +2646,7 @@ function isOngoingEvent(ev) {
           const okSearch = !search || hay.includes(search);
           const evLang = (ev.language || '').trim();
           const okLang = (langVal === '__ALL__') || evLang === langVal;
-          const rawCert = (ev.certificate || '').toString().trim().toLowerCase();
-          const isCertified = ['yes', 'y', 'true', '1', 'certified', 'sí', 'si'].includes(rawCert) ||
-          (rawCert && rawCert !== 'no' && rawCert !== 'false' && rawCert !== '0');
+          const isCertified = hasCertificate(ev);
           const okCertified = !certifiedOnly || isCertified;
           return okDay && okSearch && okLang && okCertified;
         });
@@ -2840,6 +2893,7 @@ document.getElementById('archiveBlock').style.display = hasArchive ? 'block' : '
 
     updateFutureCounter();
     filterEvents(currentWeek.dayNames);
+    handleEventDeepLink();
 
     $loading.style.display = 'none';
     $main.style.display = 'block';

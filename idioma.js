@@ -40,7 +40,11 @@ Descubre webinars y eventos de cuidados críticos de todo el mundo, seleccionado
 Más sobre CCW → = Learn more about CCW →
 Cargando eventos… = Loading events…
 Solo hoy = Today only
-↩️ Mostrar todo = ↩️ Show all
+Ver toda la semana = See the full week
+Terminó = Ended
+Enlace del evento = Event link
+No quedan webinars esta semana = No more webinars this week
+La nueva agenda sale el domingo a las 20:00, hora de Lima. = The new schedule opens on Sunday at 20:00, Lima time.
 Ver en mi hora local = See in my local time
 Ver en hora de Lima = Show Lima time
 Filtrar: = Filter:

@@ -731,6 +731,12 @@ header .intro p {
   background: rgba(201,161,95,.06);
 }
 
+    .event-link.ended{ background:var(--panel-2); color:var(--ink); border-color:var(--line); }
+    .event-link.ended:hover{ background:var(--panel-2); color:var(--accent); border-color:var(--accent); }
+    .event-card.ended .event-title,.event-card.ended .event-time{ color:var(--ink-dim); }
+    .ruta{ display:flex; justify-content:space-between; align-items:center; gap:12px 24px; flex-wrap:wrap; margin:24px 0; padding:18px 20px; background:var(--panel); border:1px solid var(--line); border-radius:10px; color:var(--ink); text-decoration:none; }
+    .ruta:hover{ border-color:var(--accent); } .ruta b{ display:block; margin-bottom:4px; } .ruta small{ color:var(--ink-dim); font-size:.9em; line-height:1.5; } .ruta>span:last-child{ color:var(--accent); font-weight:700; }
+
 .badge-today{
   background:transparent;
   border-color:var(--accent);
@@ -1026,11 +1032,6 @@ html{
 <!-- FIN banner CCW × SIMULAMOS -->
   <div class="container">
 
-     <img
-  src="./CCW PORTADA.png"
-  alt="CCW Banner"
-  style="display:block; width:auto; max-width:100%; height:auto; max-height:260px; margin:0 auto 20px; border-radius:12px;">
-
 <header>
   <!-- Logo + Título + Nav -->
   <div class="header-top">
@@ -1093,7 +1094,7 @@ html{
 
     <div id="mainContent" style="display:none;">
       <div class="filter-actions">
-        <button id="toggleTodayBtn" class="toggle-today">Today only</button>
+        <button id="toggleTodayBtn" class="toggle-today">See the full week</button>
         <button id="toggleLocalTimeBtn" class="toggle-today" type="button">See in my local time</button>
       </div>
 
@@ -1114,6 +1115,8 @@ html{
       </div>
 
       <div id="eventsContainer"></div>
+
+      <a class="ruta" href="./ruta-ventilacion.html"><span><b>Ventilación mecánica: de cero a SDRA</b><small>10 videos en orden, con una pregunta para cada paso.</small></span><span>Empezar la ruta</span></a>
 
       <div class="archive" id="archiveBlock" style="display:none;">
         <h2 style="color:var(--accent); margin-bottom:8px;">Weeks archive</h2>
@@ -1263,6 +1266,8 @@ const WEEKS = getDynamicWeeks();
       let allDates = new Set();
       let archive = {};
       let showTodayOnly = true;
+      let volverAHoy = false; // el buscador pasó solo a toda la semana: al borrarlo se vuelve a hoy
+      const diasTocados = new Map(); // días que la persona abrió o cerró; se respetan al actualizar la agenda
 
       let timeMode = localStorage.getItem('ccw_time_mode') || 'lima'; // 'lima' | 'local'
       let deepLinkHandled = false; // only auto-scroll to a ?event= link once per page load
@@ -1348,11 +1353,7 @@ const WEEKS = getDynamicWeeks();
         if (!match) return;
         deepLinkHandled = true;
 
-        showTodayOnly = false;
-        const dayFilterEl = document.getElementById('dayFilter');
-        if (dayFilterEl) dayFilterEl.value = 'all';
-        const todayBtn = document.getElementById('toggleTodayBtn');
-        if (todayBtn) { todayBtn.classList.remove('active'); todayBtn.textContent = 'Today only'; }
+        ponerSoloHoy(false);
         filterEvents(WEEKS.find(w => w.key === 'current').dayNames);
 
         setTimeout(() => { // not rAF: it never fires in a background tab
@@ -1404,13 +1405,14 @@ const WEEKS = getDynamicWeeks();
 
         const isCertified = hasCertificate(ev);
 
-        const ongoing = isOngoingEvent(ev);
+        const ongoing = isOngoingEvent(ev), ended = hasEnded(ev), endedToday = ended && disp.date === todayStr;
         const liveSoon = !ongoing && isLiveSoon(ev);
         const dayBadge = getRelativeDayBadge(disp.date, todayStr);
 
         const classes = ['event-card'];
         if (isCertified) classes.push('certified');
         if (ongoing) classes.push('ongoing');
+        if (endedToday) classes.push('ended');
 
         const html = `
               <div class="event-time">${disp.time}</div>
@@ -1420,7 +1422,7 @@ const WEEKS = getDynamicWeeks();
   ${ev.title}
   ${ongoing ? '<span class="badge badge-ongoing">Ongoing</span>' : ''}
   ${liveSoon ? '<span class="badge badge-live-soon">Live soon</span>' : ''}
-  ${dayBadge}
+  ${endedToday ? '<span class="badge">Ended</span>' : dayBadge}
   ${isCertified ? '<span class="badge badge-cert">Certified</span>' : ''}
 </div>
                 <div class="event-organizer">${ev.organizer || '—'}</div>
@@ -1429,7 +1431,7 @@ const WEEKS = getDynamicWeeks();
                 </div>
               </div>
               <div class="event-actions">
-                ${ev.link ? `<a href="${ev.link}" target="_blank" rel="noopener noreferrer" class="event-link">Join →</a>` : ''}
+                ${ev.link ? `<a href="${ev.link}" target="_blank" rel="noopener noreferrer" class="event-link${ended ? ' ended' : ''}">${ended ? 'Event link' : 'Join →'}</a>` : ''}
                 ${icsButtonHTML}
                 <a href="${whatsappShareUrl(ev, disp.date, disp.time)}" target="_blank" rel="noopener noreferrer" class="event-link" style="background:#25d366;">Share</a>
               </div>
@@ -1583,13 +1585,6 @@ function getField(row, keys) {
         return `${Y}-${M}-${D}`;
       }
 
-      function currentTimeLima() {
-        const d = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Lima' }));
-        return {
-          hours: d.getHours(),
-          minutes: d.getMinutes()
-        };
-      }
       function parseDurationMinutes(x) {
   if (!x) return null;
   const s = String(x).trim().toLowerCase();
@@ -1617,6 +1612,9 @@ function dateTimeLima(dateStr, timeStr) {
   return new Date(`${dateStr}T${hhmm}:00-05:00`);
 }
 
+function hasEnded(ev) {
+  return Date.now() >= dateTimeLima(ev.date, ev.time).getTime() + (parseDurationMinutes(ev.duration) ?? 60) * 60000;
+}
 function isOngoingEvent(ev) {
   const now = new Date(); // real
   const start = dateTimeLima(ev.date, ev.time);
@@ -1652,61 +1650,6 @@ function isOngoingEvent(ev) {
           opt.textContent = l;
           sel.appendChild(opt);
         });
-        sel.onchange = () => filterEvents(WEEKS.find(w => w.key === 'current').dayNames);
-      }
-
-      function scrollToNearestEvent() {
-        if (deepLinkHandled) return; // don't scroll away from a shared event
-        const todayStr = todayStrLima();
-        const currentTime = currentTimeLima();
-        
-        const todaySections = document.querySelectorAll('.day-section');
-        let targetSection = null;
-        
-        for (const section of todaySections) {
-          const header = section.querySelector('.day-header');
-          if (header && header.classList.contains('today')) {
-            targetSection = section;
-            break;
-          }
-        }
-        
-        if (!targetSection) return;
-
-        const todayEvents = events.filter(e => e.date === todayStr);
-        if (todayEvents.length === 0) return;
-
-        let nearestEvent = null;
-        let minDiff = Infinity;
-
-        todayEvents.forEach(ev => {
-          const [h, m] = ev.time.split(':').map(Number);
-          const eventMinutes = h * 60 + m;
-          const currentMinutes = currentTime.hours * 60 + currentTime.minutes;
-          const diff = Math.abs(eventMinutes - currentMinutes);
-          
-          if (diff < minDiff) {
-            minDiff = diff;
-            nearestEvent = ev;
-          }
-        });
-
-        if (nearestEvent) {
-          setTimeout(() => {
-            const cards = targetSection.querySelectorAll('.event-card');
-            for (const card of cards) {
-              const timeEl = card.querySelector('.event-time');
-              if (timeEl && timeEl.textContent.includes(nearestEvent.time)) {
-                card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                break;
-              }
-            }
-          }, 500);
-        } else {
-          setTimeout(() => {
-            targetSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          }, 300);
-        }
       }
 
       function renderEvents(filteredEvents, dayNames) {
@@ -1714,7 +1657,7 @@ function isOngoingEvent(ev) {
         container.innerHTML = '';
 
         if (filteredEvents.length === 0) {
-          container.innerHTML = '<div class="loading"><p>No events found</p></div>';
+          container.innerHTML = `<div class="loading"><p>${showTodayOnly ? 'No more webinars this week' : 'No events found'}</p>${showTodayOnly ? '<p>The new schedule opens on Sunday at 20:00, Lima time.</p>' : ''}</div>`;
           document.getElementById('visibleEvents').textContent = '0';
           return;
         }
@@ -1727,6 +1670,9 @@ function isOngoingEvent(ev) {
 
         const todayStr = getTodayStrForMode();
 
+        const pendiente = diaConPendientes(), buscando = hayFiltros();
+        const unDia = Object.keys(eventsByDay).length === 1;
+
         Object.keys(eventsByDay).sort().forEach(date => {
           const dayEvents = eventsByDay[date];
           const isPast = date < todayStr;
@@ -1737,7 +1683,7 @@ function isOngoingEvent(ev) {
 
           const dayHeader = document.createElement('div');
           dayHeader.className = `day-header ${isPast ? 'past' : ''} ${isToday ? 'today' : ''}`;
-          const shouldCollapse = !isToday;
+          const shouldCollapse = !(diasTocados.has(date) ? diasTocados.get(date) : buscando || unDia || date === pendiente);
           if (shouldCollapse) dayHeader.classList.add('collapsed');
 
           dayHeader.innerHTML = `
@@ -1767,6 +1713,7 @@ function isOngoingEvent(ev) {
           dayHeader.addEventListener('click', (e) => {
             if (e.target.tagName === 'BUTTON') return;
             const isCurrentlyCollapsed = dayContent.classList.contains('collapsed');
+            diasTocados.set(date, isCurrentlyCollapsed);
             dayContent.classList.toggle('collapsed');
             dayHeader.classList.toggle('collapsed');
             if (isCurrentlyCollapsed) {
@@ -1811,7 +1758,6 @@ function isOngoingEvent(ev) {
           };
         });
 
-        scrollToNearestEvent();
       }
 
       function renderArchive(weekKey) {
@@ -1896,15 +1842,32 @@ function isOngoingEvent(ev) {
         });
       }
 
+      const sinTildes = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+      function hayFiltros() {
+        return !!document.getElementById('searchFilter').value.trim() || document.getElementById('langFilter').value !== '__ALL__' || document.getElementById('certifiedOnlyFilter').checked;
+      }
+      function ponerSoloHoy(si) {
+        showTodayOnly = si; volverAHoy = false;
+        document.getElementById('toggleTodayBtn').textContent = si ? 'See the full week' : 'Today only';
+        const sel = document.getElementById('dayFilter'), hoy = getTodayStrForMode();
+        sel.value = si && allDates.has(hoy) ? hoy : 'all';
+      }
+      // Primer día, desde hoy, con algún evento que todavía no termina
+      function diaConPendientes() {
+        const hoy = getTodayStrForMode();
+        return events.filter(ev => !hasEnded(ev)).map(ev => getDisplayInfo(ev).date).filter(d => d >= hoy).sort()[0] || hoy;
+      }
+
       function filterEvents(dayNames) {
         const select = document.getElementById('dayFilter');
-        const search = (document.getElementById('searchFilter').value || '').toLowerCase();
+        const search = sinTildes(document.getElementById('searchFilter').value.trim());
         const langSel = document.getElementById('langFilter');
         const langVal = (langSel && langSel.value) ? langSel.value : '__ALL__';
         const certifiedOnly = document.getElementById('certifiedOnlyFilter')?.checked || false;
 
         let selectedDay = select.value;
         const todayStr = getTodayStrForMode();
+        const siguiente = diaConPendientes(); // si lo de hoy ya terminó, se muestra también el día que sigue
 
         if (showTodayOnly) {
           selectedDay = null; // handled via display-date comparison below
@@ -1912,9 +1875,9 @@ function isOngoingEvent(ev) {
 
         const out = events.filter(ev => {
           const okDay = showTodayOnly
-            ? (getDisplayInfo(ev).date === todayStr)
+            ? [todayStr, siguiente].includes(getDisplayInfo(ev).date)
             : ((selectedDay === 'all') || ev.date === selectedDay);
-          const hay = [ev.title, ev.organizer, ev.category, TEMAS_BUSCAR(ev.category)].filter(Boolean).join(' ').toLowerCase();
+          const hay = sinTildes([ev.title, ev.organizer, ev.category, TEMAS_BUSCAR(ev.category)].filter(Boolean).join(' '));
           const okSearch = !search || hay.includes(search);
           const evLang = (ev.language || '').trim();
           const okLang = (langVal === '__ALL__') || evLang === langVal;
@@ -2053,9 +2016,9 @@ async function loadAll() {
   const $error = document.getElementById('errorSection');
   const $main = document.getElementById('mainContent');
 
-  $loading.style.display = 'block';
+  const deFondo = $main.style.display === 'block'; // ya hay agenda en pantalla: se actualiza sin ocultarla
+  if (!deFondo) $loading.style.display = 'block';
   $error.style.display = 'none';
-  $main.style.display = 'none';
 
   try {
     const res = await fetch(BASE_SHEET_CSV, { cache: "no-store" });
@@ -2097,8 +2060,13 @@ if (weekLabelEl) weekLabelEl.textContent = currentWeek.label;
     document.getElementById('prevWeekEvents').textContent = prevList.length;
 
     allDates = new Set(events.map(e => e.date));
+    const selIdioma = document.getElementById('langFilter'), selDia = document.getElementById('dayFilter');
+    const idiomaPuesto = selIdioma.value, diaPuesto = selDia.value, volver = volverAHoy;
     initLanguageFilter(events);
     updateDateFilter(currentWeek.dayNames);
+    ponerSoloHoy(showTodayOnly); volverAHoy = volver;
+    if (!showTodayOnly && allDates.has(diaPuesto)) selDia.value = diaPuesto;
+    if ([...selIdioma.options].some(o => o.value === idiomaPuesto)) selIdioma.value = idiomaPuesto;
 
     // Preparar archivo
     archive['prev'] = {
@@ -2131,6 +2099,7 @@ document.getElementById('archiveBlock').style.display = hasArchive ? 'block' : '
   } catch (err) {
     console.error(err);
     document.dispatchEvent(new Event('ccw-eventos-error'));
+    if (deFondo) return; // sin conexión por un momento: queda la agenda que ya se veía
     $loading.style.display = 'none';
     $error.style.display = 'block';
     $error.innerHTML = `
@@ -2158,29 +2127,19 @@ document.getElementById('archiveBlock').style.display = hasArchive ? 'block' : '
           document.getElementById('archiveAccordion').innerHTML = '';
           if (archive['prev'] && archive['prev'].flat.length > 0) renderArchive('prev');
         };
-        document.getElementById('searchFilter').oninput = () => filterEvents(WEEKS.find(w => w.key === 'current').dayNames);
-        document.getElementById('certifiedOnlyFilter').onchange = () => filterEvents(WEEKS.find(w => w.key === 'current').dayNames);
-        document.getElementById('dayFilter').onchange = () => {
-          showTodayOnly = false;
-          const btn = document.getElementById('toggleTodayBtn');
-          btn.classList.remove('active');
-          btn.textContent = 'Today only';
-          filterEvents(WEEKS.find(w => w.key === 'current').dayNames);
+        const aplicar = () => { diasTocados.clear(); filterEvents(WEEKS.find(w => w.key === 'current').dayNames); };
+        // Buscar o filtrar recorre toda la semana; al quitar los filtros se vuelve a hoy
+        const filtrar = () => {
+          if (hayFiltros() && showTodayOnly) { ponerSoloHoy(false); volverAHoy = true; }
+          else if (!hayFiltros() && volverAHoy) ponerSoloHoy(true);
+          aplicar();
         };
+        document.getElementById('searchFilter').oninput = filtrar;
+        document.getElementById('langFilter').onchange = filtrar;
+        document.getElementById('certifiedOnlyFilter').onchange = filtrar;
+        document.getElementById('dayFilter').onchange = e => { const dia = e.target.value; ponerSoloHoy(false); e.target.value = dia; aplicar(); };
         document.getElementById('exportWeek').onclick = () => exportICS(events, 'events-current-week.ics');
-        document.getElementById('toggleTodayBtn').onclick = () => {
-          showTodayOnly = !showTodayOnly;
-          const btn = document.getElementById('toggleTodayBtn');
-          if (showTodayOnly) {
-            btn.classList.add('active');
-            btn.textContent = '↩️ Show all';
-          } else {
-            btn.classList.remove('active');
-            btn.textContent = 'Today only';
-            document.getElementById('dayFilter').value = 'all';
-          }
-          filterEvents(WEEKS.find(w => w.key === 'current').dayNames);
-        };
+        document.getElementById('toggleTodayBtn').onclick = () => { ponerSoloHoy(!showTodayOnly); aplicar(); };
 
         loadAll();
         setInterval(() => { loadAll(); }, 300000);

@@ -20,7 +20,7 @@ nav.innerHTML = [['hoy','./index.html#hoy',L('Hoy','Today'),I.hoy], ['agenda','.
   .map(([k, u, n, i]) => `<a href="${inicio && u.includes('#') ? u.slice(u.indexOf('#')) : u}" data-k="${k}">${i}<span data-original>${n}</span></a>`).join('');
 function marcar(k){ nav.querySelectorAll('a').forEach(a => a.dataset.k === k ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); }
 document.body.append(nav);
-if (!inicio) marcar(pagina === 'videoteca' || pagina === 'cursos' ? pagina : 'mas');
+if (!inicio) marcar(pagina === 'videoteca' || pagina === 'cursos' ? pagina : pagina.startsWith('ruta-') ? 'videoteca' : 'mas');
 function letras(){
   if (!angosto.matches || document.getElementById('m-letras')) return;
   document.head.append(Object.assign(document.createElement('link'), {id:'m-letras', rel:'stylesheet', href:'https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap'}));
@@ -33,7 +33,7 @@ function interior(){
   raiz.classList.add('m-otra', 'mp-' + pagina);
   const hacer = (tag, cls, html) => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; return e; }, $ = s => document.querySelector(s);
   if (pagina !== 'videoteca' && pagina !== 'cursos') {
-    const a = hacer('a', 'm-atras', `${I.volver}<span data-original>${L('Más', 'More')}</span>`); a.href = './index.html#mas'; $('header').before(a);
+    const ruta = pagina.startsWith('ruta-'), a = hacer('a', 'm-atras', `${I.volver}<span data-original>${ruta ? L('Videoteca', 'Videos') : L('Más', 'More')}</span>`); a.href = ruta ? './videoteca.html' : './index.html#mas'; $('header').before(a);
     if (pagina !== 'congresos') return;
   }
   const form = $('#filters'), sel = [...form.querySelectorAll('select')], clear = $('#clear'), lista = $('#list');

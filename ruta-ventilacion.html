@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <title>Ventilación mecánica: de cero a SDRA en 10 videos — CCW Academy</title>
+  <script src="./idioma.js"></script>
+  <meta name="description" content="Ruta gratuita de 10 videos en español, en orden: fisiología, modos, programación, curvas, asincronías, ventilación protectora, PEEP, SDRA y prono." />
+  <link rel="canonical" href="https://ccwacademy.org/ruta-ventilacion.html" />
+  <link rel="icon" type="image/jpeg" href="./IMG_5085.jpg" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./iconos/icono-180.png" />
+  <meta name="apple-mobile-web-app-title" content="CCW" />
+  <meta name="theme-color" content="#10152b" />
+  <script>document.documentElement.classList.add('m', 'm-otra', 'mp-ruta-ventilacion');</script>
+  <link rel="stylesheet" href="./movil.css" />
+  <script src="./movil.js" defer onerror="document.documentElement.classList.remove('m', 'm-otra')"></script>
+  <script src="./app.js" defer></script>
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="CCW Academy" />
+  <meta property="og:title" content="Ventilación mecánica: de cero a SDRA en 10 videos — CCW Academy" />
+  <meta property="og:description" content="Ruta gratuita de 10 videos en español, en orden: fisiología, modos, programación, curvas, asincronías, ventilación protectora, PEEP, SDRA y prono." />
+  <meta property="og:image" content="https://ccwacademy.org/CCW%20PORTADA.png" />
+  <meta property="og:url" content="https://ccwacademy.org/ruta-ventilacion.html" />
+  <script>
+    // La medición solo se activa en el sitio publicado, no en pruebas locales.
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    if (/(^|\.)ccwacademy\.org$/.test(location.hostname)) {
+      const s = document.createElement('script');
+      s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=G-1WKDR4C816';
+      document.head.appendChild(s);
+      gtag('js', new Date()); gtag('config', 'G-1WKDR4C816');
+    }
+  </script>
+  <link rel="stylesheet" href="./paginas.css" />
+  <style>
+    .avance{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-bottom:8px; color:var(--ink-dim); font-size:.92em; }
+    .avance progress{ flex:1 1 160px; max-width:420px; height:8px; appearance:none; -webkit-appearance:none; border:0; border-radius:4px; overflow:hidden; background:var(--panel-2); }
+    .avance progress::-webkit-progress-bar{ background:var(--panel-2); } .avance progress::-webkit-progress-value{ background:var(--accent); } .avance progress::-moz-progress-bar{ background:var(--accent); }
+    .etapa{ font-size:1.2em; line-height:1.35; padding:26px 0 12px; }
+    .pasos{ list-style:none; }
+    .paso{ display:grid; grid-template-columns:44px minmax(0,1fr) auto; gap:4px 18px; align-items:center; padding:20px 4px; border-top:1px solid var(--line); }
+    .num{ align-self:start; font:700 1.5em/1.2 var(--mono); color:var(--accent); }
+    .paso h3{ font-size:1.08em; line-height:1.4; } .paso p{ line-height:1.5; margin-top:6px; max-width:70ch; }
+    .paso .meta{ color:var(--ink-dim); font-size:.88em; overflow-wrap:anywhere; }
+    .hacer{ display:flex; flex-direction:column; gap:8px; }
+    .ver{ background:var(--accent); color:var(--accent-ink); border-radius:6px; padding:10px 16px; text-align:center; text-decoration:none; font-weight:700; font-size:.88em; white-space:nowrap; } .ver:hover{ background:#d9b06f; }
+    .paso .visto[aria-pressed="true"],html.m-otra .paso .visto[aria-pressed="true"]{ color:var(--cert); border-color:var(--cert); }
+    @media (max-width:720px){
+      .etapa{ font-size:18px; line-height:24px; padding:18px 0 10px; }
+      .paso{ grid-template-columns:34px minmax(0,1fr); gap:0 10px; border:0; border-radius:20px; background:var(--panel); padding:18px; margin-bottom:12px; }
+      .num{ font-size:20px; } .paso h3{ font-size:17px; line-height:23px; } .paso p{ font-size:15px; line-height:21px; } .paso .meta{ font-size:14px; line-height:19px; }
+      .hacer{ grid-column:1/-1; flex-direction:row; margin-top:14px; } .hacer>*{ flex:1 1 0; min-width:0; min-height:46px; display:flex; align-items:center; justify-content:center; font-size:15px !important; padding:4px 8px !important; border-radius:14px !important; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="header-top">
+      <a class="brand" href="./index.html"><img src="./IMG_5085.jpg" alt="">CCW Academy</a>
+      <nav aria-label="Principal"><ul class="nav-links">
+        <li><a href="./index.html">Webinars</a></li>
+        <li><a href="./videoteca.html" aria-current="page">Videoteca</a></li>
+        <li><a href="./cursos.html">Cursos gratuitos</a></li>
+        <li><a href="./congresos.html">Congresos</a></li>
+        <li><a href="./recursos.html">Resources</a></li>
+        <li><a href="./acerca.html">About</a></li>
+        <li><a href="./apoyar.html">Support</a></li>
+      </ul></nav>
+    </div>
+    <h1 data-original data-en="Mechanical ventilation: from zero to ARDS in 10 videos">Ventilación mecánica: de cero a SDRA en 10 videos</h1>
+    <p data-original data-en="Watch them in order. Each step ends with a question you should be able to answer before moving on. The videos are in Spanish.">Míralos en orden. Cada paso termina con una pregunta que deberías poder responder antes de pasar al siguiente.</p>
+  </header>
+
+  <main>
+    <div class="avance"><span id="cuenta" data-original aria-live="polite" data-en="10 videos, 6 h 32 min in total">10 videos, 6 h 32 min en total</span><progress id="barra" max="10" value="0" aria-labelledby="cuenta"></progress></div>
+    <h2 class="etapa" data-original data-en="The basics">Las bases</h2>
+    <ol class="pasos" start="1">
+      <li class="paso" data-v="8coZHU0ohyg"><span class="num" aria-hidden="true">1</span><div><h3 data-original data-en="Respiratory physiology">Fisiología respiratoria</h3><p class="meta" data-original>Fisiología aplicada a la ventilación</p><p class="meta" data-original>ASONEUMOCITO · Dr. Manuel Garay Fernández · 23 min · 2023</p><p data-original data-en="What changes in hemodynamics when breathing goes from negative to positive pressure?">¿Qué cambia en la hemodinamia cuando pasas de respirar con presión negativa a positiva?</p></div>
+        <div class="hacer"><a class="ver" data-original data-en="Watch" href="https://www.youtube.com/watch?v=8coZHU0ohyg" target="_blank" rel="noopener noreferrer">Ver video</a><button type="button" class="btn visto" data-original aria-pressed="false" hidden>Marcar visto</button></div></li>
+      <li class="paso" data-v="NUSBKtT9PV8"><span class="num" aria-hidden="true">2</span><div><h3 data-original data-en="Resistance, compliance and elastance">Resistencia, compliance y elastancia</h3><p class="meta" data-original>Principios básicos de la Ventilación Mecánica</p><p class="meta" data-original>Entrenamiento en Áreas Críticas · 37 min · 2026</p><p data-original data-en="If peak pressure rises and plateau pressure does not, where is the problem?">Si sube la presión pico y la meseta no cambia, ¿dónde está el problema?</p></div>
+        <div class="hacer"><a class="ver" data-original data-en="Watch" href="https://www.youtube.com/watch?v=NUSBKtT9PV8" target="_blank" rel="noopener noreferrer">Ver video</a><button type="button" class="btn visto" data-original aria-pressed="false" hidden>Marcar visto</button></div></li>
+      <li class="paso" data-v="8ttbiEVC2CM"><span class="num" aria-hidden="true">3</span><div><h3 data-original data-en="Basic ventilator modes">Modos ventilatorios básicos</h3><p class="meta" data-original>Modos básicos de ventilación mecánica</p><p class="meta" data-original>Cuidado Crítico – U. del Rosario · Dr. Daniel Flórez · 48 min · 2026</p><p data-original data-en="In volume control and in pressure control, what do you set and what must you monitor?">En control por volumen y en control por presión, ¿qué fijas tú y qué debes vigilar?</p></div>
+        <div class="hacer"><a class="ver" data-original data-en="Watch" href="https://www.youtube.com/watch?v=8ttbiEVC2CM" target="_blank" rel="noopener noreferrer">Ver video</a><button type="button" class="btn visto" data-original aria-pressed="false" hidden>Marcar visto</button></div></li>
+      <li class="paso" data-v="f7_1u0Hq1Fw"><span class="num" aria-hidden="true">4</span><div><h3 data-original data-en="Initial settings">Programación inicial</h3><p class="meta" data-original>¿Cómo programar el ventilador inicialmente?</p><p class="meta" data-original>ASONEUMOCITO · Dra. Viviana Cubillos Ibata · 20 min · 2023</p><p data-original data-en="Which settings would you start with in a newly intubated patient, and what would you check after 30 minutes?">¿Con qué parámetros empezarías en un paciente recién intubado y qué revisarías a los 30 minutos?</p></div>
+        <div class="hacer"><a class="ver" data-original data-en="Watch" href="https://www.youtube.com/watch?v=f7_1u0Hq1Fw" target="_blank" rel="noopener noreferrer">Ver video</a><button type="button" class="btn visto" data-original aria-pressed="false" hidden>Marcar visto</button></div></li>
+    </ol>
+    <h2 class="etapa" data-original data-en="Reading the ventilator">Leer el ventilador</h2>
+    <ol class="pasos" start="5">
+      <li class="paso" data-v="HbG_cvKd4Ms"><span class="num" aria-hidden="true">5</span><div><h3 data-original data-en="Loops and waveforms">Asas y curvas</h3><p class="meta" data-original>Best references: Asas y Curvas en Ventilación Mecánica</p><p class="meta" data-original>Dra. Mónica Meza García · 1 h 5 min · 2025</p><p data-original data-en="How do you recognize air trapping on the flow waveform?">¿Cómo reconoces el atrapamiento aéreo en la curva de flujo?</p></div>
+        <div class="hacer"><a class="ver" data-original data-en="Watch" href="https://www.youtube.com/watch?v=HbG_cvKd4Ms" target="_blank" rel="noopener noreferrer">Ver video</a><button type="button" class="btn visto" data-original aria-pressed="false" hidden>Marcar visto</button></div></li>
+      <li class="paso" data-v="2xsLVApC1dM"><span class="num" aria-hidden="true">6</span><div><h3 data-original data-en="Asynchronies">Asincronías</h3><p class="meta" data-original>Reconocimiento y tratamiento de asincronías</p><p class="meta" data-original>Sociedad Uruguaya de Medicina Intensiva · Dr. Gastón Murias · 51 min · 2021</p><p data-original data-en="When you see double triggering, what would you adjust before increasing sedation?">Ante un doble disparo, ¿qué ajustarías antes de aumentar la sedación?</p></div>
+        <div class="hacer"><a class="ver" data-original data-en="Watch" href="https://www.youtube.com/watch?v=2xsLVApC1dM" target="_blank" rel="noopener noreferrer">Ver video</a><button type="button" class="btn visto" data-original aria-pressed="false" hidden>Marcar visto</button></div></li>
+    </ol>
+    <h2 class="etapa" data-original data-en="The injured lung">El pulmón enfermo</h2>
+    <ol class="pasos" start="7">
+      <li class="paso" data-v="CSZczU6QNrU"><span class="num" aria-hidden="true">7</span><div><h3 data-original data-en="Protective ventilation">Ventilación protectora</h3><p class="meta" data-original>Ventilación mecánica protectora</p><p class="meta" data-original>Teleducación Facultad de Medicina UdeA · Dr. Mateo Aristizábal · 44 min · 2026</p><p data-original data-en="Which body weight do you use for tidal volume, and which plateau and driving pressure limits?">¿Con qué peso calculas el volumen corriente, y qué límites de presión meseta y de distensión usas?</p></div>
+        <div class="hacer"><a class="ver" data-original data-en="Watch" href="https://www.youtube.com/watch?v=CSZczU6QNrU" target="_blank" rel="noopener noreferrer">Ver video</a><button type="button" class="btn visto" data-original aria-pressed="false" hidden>Marcar visto</button></div></li>
+      <li class="paso" data-v="MeCf_k4FDME"><span class="num" aria-hidden="true">8</span><div><h3 data-original data-en="PEEP and recruitment">PEEP y reclutamiento</h3><p class="meta" data-original>Titulación de PEEP y maniobras de reclutamiento</p><p class="meta" data-original>Cuidado Crítico – U. del Rosario · Dr. Manuel Castaño · 1 h · 2026</p><p data-original data-en="How do you know whether raising PEEP recruited or overdistended the lung?">¿Cómo sabes si subir la PEEP reclutó o sobredistendió?</p></div>
+        <div class="hacer"><a class="ver" data-original data-en="Watch" href="https://www.youtube.com/watch?v=MeCf_k4FDME" target="_blank" rel="noopener noreferrer">Ver video</a><button type="button" class="btn visto" data-original aria-pressed="false" hidden>Marcar visto</button></div></li>
+      <li class="paso" data-v="ZhZnruGbGjo"><span class="num" aria-hidden="true">9</span><div><h3 data-original data-en="ARDS: what changed">SDRA: qué cambió</h3><p class="meta" data-original>SDRA: lo que cambió y lo que no (revisión 2026)</p><p class="meta" data-original>Fabiankine · 27 min · 2026</p><p data-original data-en="Can a patient on high-flow nasal cannula have ARDS?">¿Puede tener SDRA un paciente con cánula nasal de alto flujo?</p></div>
+        <div class="hacer"><a class="ver" data-original data-en="Watch" href="https://www.youtube.com/watch?v=ZhZnruGbGjo" target="_blank" rel="noopener noreferrer">Ver video</a><button type="button" class="btn visto" data-original aria-pressed="false" hidden>Marcar visto</button></div></li>
+      <li class="paso" data-v="D7yfI03L_4o"><span class="num" aria-hidden="true">10</span><div><h3 data-original data-en="Prone positioning">Decúbito prono</h3><p class="meta" data-original>PRONO en SDRA</p><p class="meta" data-original>Entrenamiento en Áreas Críticas · Dr. Zamarrón · 17 min · 2022</p><p data-original data-en="Which patient would you prone, when, and for how many hours?">¿A qué paciente pronarías, cuándo y por cuántas horas?</p></div>
+        <div class="hacer"><a class="ver" data-original data-en="Watch" href="https://www.youtube.com/watch?v=D7yfI03L_4o" target="_blank" rel="noopener noreferrer">Ver video</a><button type="button" class="btn visto" data-original aria-pressed="false" hidden>Marcar visto</button></div></li>
+    </ol>
+  </main>
+
+  <footer>
+    <p data-original data-en="The videos belong to each organizer and open on YouTube. CCW Academy selects and orders them but does not host them.">Los videos son de cada organizador y se abren en YouTube. CCW Academy los selecciona y ordena, pero no los aloja.</p>
+    <p data-original data-en="Educational material for health professionals. Check recommendations against current guidelines and your hospital&#x27;s protocol.">Material educativo para profesionales de la salud. Confirma las recomendaciones con las guías vigentes y el protocolo de tu hospital.</p>
+    <p data-original data-en="The videos you mark as watched are saved only on this device.">Los videos que marcas como vistos se guardan solo en este dispositivo.</p>
+    <p><a href="./videoteca.html" data-original data-en="Back to the video library">Volver a la Videoteca</a></p>
+  </footer>
+</div>
+<script>
+(function(){
+  const en = window.IDIOMA === 'en', L = (a, b) => en ? b : a, K = 'ccw_ruta_ventilacion', pasos = [...document.querySelectorAll('.paso')];
+  if (en) { document.querySelectorAll('[data-en]').forEach(x => { x.textContent = x.dataset.en; }); document.title = "Mechanical ventilation: from zero to ARDS in 10 videos — CCW Academy"; }
+  let vistos = new Set(); try { vistos = new Set(JSON.parse(localStorage.getItem(K) || '[]')); } catch(e) {}
+  const cuenta = document.getElementById('cuenta'), total = cuenta.textContent;
+  function pintar(){
+    const n = pasos.filter(p => vistos.has(p.dataset.v)).length;
+    pasos.forEach(p => { const b = p.querySelector('.visto'), si = vistos.has(p.dataset.v); b.hidden = false; b.setAttribute('aria-pressed', si); b.textContent = si ? L('Visto','Watched') : L('Marcar visto','Mark watched'); });
+    cuenta.textContent = total + (n ? L(`. Llevas ${n} de ${pasos.length}`, `. ${n} of ${pasos.length} watched`) : ''); document.getElementById('barra').value = n;
+  }
+  pasos.forEach(p => {
+    const v = p.dataset.v, t = p.querySelector('h3').textContent, a = p.querySelector('.ver'), b = p.querySelector('.visto');
+    a.setAttribute('aria-label', `${a.textContent}: ${t} (${L('se abre en otra pestaña','opens in a new tab')})`); b.setAttribute('aria-label', `${L('Visto','Watched')}: ${t}`);
+    a.addEventListener('click', () => gtag('event', 'ruta_click', {ruta:'ventilacion', titulo:t.slice(0,100)}));
+    b.addEventListener('click', () => { vistos.has(v) ? vistos.delete(v) : vistos.add(v); try { localStorage.setItem(K, JSON.stringify([...vistos])); } catch(e) {} pintar(); });
+  });
+  pintar();
+})();
+</script>
+</body>
+</html>

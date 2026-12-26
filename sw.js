@@ -1,7 +1,7 @@
 // Apertura sin internet. Siempre pide primero la versión nueva; la copia guardada solo se usa si no hay conexión.
 // Solo se guarda lo que está en esta lista. Nunca el ingreso ni las listas de suscriptores.
 const COPIA = 'ccw-3';
-const PAGINAS = ['./index.html','./videoteca.html','./cursos.html','./congresos.html','./recursos.html','./acerca.html','./apoyar.html',
+const PAGINAS = ['./index.html','./videoteca.html','./cursos.html','./congresos.html','./recursos.html','./ruta-ventilacion.html','./acerca.html','./apoyar.html',
   './idioma.js','./temas.js','./app.js','./movil.js','./movil.css','./paginas.css','./videoteca-muestra.js','./cursos-muestra.js','./congresos-datos.js',
   './IMG_5085.jpg','./CCW%20PORTADA.png','./yape-qr.jpg','./plin-qr.jpg','./manifest.webmanifest','./iconos/icono-192.png'];
 const PAPA = 'https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js';

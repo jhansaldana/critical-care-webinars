@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
   <title>CCW Academy — Critical Care Webinars</title>
   <script>
     // Recursos, Acerca de y Apoyar tienen página propia: los enlaces antiguos siguen funcionando.
@@ -18,6 +18,9 @@
   <link rel="apple-touch-icon" href="./iconos/icono-180.png" />
   <meta name="apple-mobile-web-app-title" content="CCW" />
   <meta name="theme-color" content="#10152b" />
+  <script>document.documentElement.classList.add('m', 'm-inicio');</script>
+  <link rel="stylesheet" href="./movil.css" />
+  <script src="./movil.js" defer onerror="document.documentElement.classList.remove('m', 'm-inicio')"></script>
   <script src="./app.js" defer></script>
 
   <!-- Open Graph / social sharing -->
@@ -2121,9 +2124,11 @@ document.getElementById('archiveBlock').style.display = hasArchive ? 'block' : '
 
     $loading.style.display = 'none';
     $main.style.display = 'block';
+    document.dispatchEvent(new Event('ccw-eventos')); // vista de celular (movil.js)
 
   } catch (err) {
     console.error(err);
+    document.dispatchEvent(new Event('ccw-eventos-error'));
     $loading.style.display = 'none';
     $error.style.display = 'block';
     $error.innerHTML = `

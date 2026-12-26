@@ -37,7 +37,8 @@ function invitar(texto, accion){
     const cerrar = () => { d.remove(); try { localStorage.setItem(K, '1'); } catch(e) {} };
     if (accion) { const b = document.createElement('button'); b.className = 'si'; b.setAttribute('data-original', ''); b.textContent = t('Instalar', 'Install'); b.onclick = () => accion(d); d.append(b); }
     const x = document.createElement('button'); x.className = 'no'; x.textContent = '×'; x.setAttribute('aria-label', t('Ocultar', 'Hide')); x.onclick = cerrar; d.append(x);
-    h.after(d);
+    const m = document.getElementById('m-invitar'); // vista de celular
+    if (m && matchMedia('(max-width:720px)').matches) m.append(d); else h.after(d);
   });
 }
 if (portada && !instalada && !cerrada) {

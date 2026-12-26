@@ -6,6 +6,14 @@ Webinars = Webinars
 Videoteca = Video library
 Cursos gratuitos = Free courses
 Recursos = Resources
+Recursos para cuidados críticos — CCW Academy = Critical care resources — CCW Academy
+Apps, simulación, podcasts y canales de YouTube seleccionados. = Selected apps, simulation tools, podcasts and YouTube channels.
+Cada recurso se abre en su propio sitio. = Each resource opens on its own site.
+Secciones de esta página = Sections on this page
+Acerca de CCW Academy = About CCW Academy
+Una iniciativa independiente que reúne webinars, cursos y grabaciones de cuidados críticos. = An independent initiative that brings together critical care webinars, courses and recordings.
+Tu aporte ayuda a mantener la agenda al día. = Your contribution helps keep the agenda up to date.
+Es voluntario. = It is voluntary.
 Proponer un evento = Submit an event
 Acerca de = About
 Apoyar = Support
@@ -187,6 +195,8 @@ Descuento exclusivo = Exclusive discount
 Código promocional = Promo code
 Copiar código = Copy code
 Código: CCW20 = Code: CCW20
+✅ Copiado = ✅ Copied
+⚠️ No se pudo copiar = ⚠️ Copy failed
 ¡Copiado! = Copied!
 Conocer el curso en Simulamos ↗ = See the course at Simulamos ↗
 Beneficio aplicable exclusivamente al curso indicado. Sujeto a las condiciones de Simulamos. Confirma en la compra si el código es acumulable con otras ofertas. = This benefit applies only to the course shown and is subject to Simulamos' terms. At checkout, confirm whether the code can be combined with other offers.
@@ -384,7 +394,9 @@ function texto(n){
   const p = n.parentElement, v = n.nodeValue;
   if (!p || !/\p{L}/u.test(v) || p.classList.contains('event-title') || p.matches(SALTA)) return;
   const s = v.replace(/\s+/g, ' ').trim(), punto = s.startsWith('· ') ? '· ' : '', t = punto + T(s.slice(punto.length));
-  if (t !== s) n.nodeValue = (/^\s/.test(v) ? ' ' : '') + t + (/\s$/.test(v) ? ' ' : '');
+  // Espacio inicial: el que pide la traducción, no el del texto original
+  const antes = /^[,.;:)]/.test(t) ? '' : /^\s/.test(v) || (n.previousSibling && /^[,.;:]/.test(s)) ? ' ' : '';
+  if (t !== s) n.nodeValue = antes + t + (/\s$/.test(v) ? ' ' : '');
 }
 const ATR = ['placeholder', 'aria-label', 'title', 'alt'];
 function atributos(e){ ATR.forEach(a => { const v = e.getAttribute(a); if (v) { const t = T(v); if (t !== v) e.setAttribute(a, t); } }); }

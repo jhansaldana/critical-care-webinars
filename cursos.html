@@ -155,11 +155,11 @@
     $('count').textContent = r.length === 1 ? '1 curso' : `${r.length} cursos`;
     $('clear').hidden = !w.length && ids.every(i => !$(i).value);
     const tm = $('tema').value; $('lock').hidden = !T.n;
-    $('lockT').textContent = tm ? `${T.temas[tm]} cursos de ${tm}` : `${T.n} cursos en la lista completa, ${T.cert} con certificado incluido`;
+    $('lockT').textContent = tm ? `${T.temas[tm]} cursos de ${tm}` : 'Más de 100 cursos gratuitos, más de 70 con certificado incluido';
     $('lockP').textContent = `Aquí ves una muestra abierta de ${D.length}. La suscripción es por la lista reunida y revisada: cada curso sigue siendo gratuito con su organizador.`;
     $('lockL').replaceChildren(...(window.CURSOS_BLOQUEADOS||[]).filter(d => !tm || d.tema === tm).slice(0,4).map(d => { const l = el('li','',d.titulo); l.append(el('small','',`${d.organizador} · ${d.idioma}`)); return l; }));
   }
-  if (T.n) $('muestra').textContent = `Esta es una muestra abierta de ${D.length}; la lista completa tiene ${T.n} y es para suscriptores.`;
+  if (T.n) $('muestra').textContent = `Esta es una muestra abierta de ${D.length}; la lista completa tiene más de 100 y es para suscriptores.`;
   $('filters').addEventListener('input', render);
   $('filters').addEventListener('submit', e => e.preventDefault());
   $('clear').addEventListener('click', () => { ['q',...ids].forEach(i => $(i).value = ''); render(); $('q').focus(); });

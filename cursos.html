@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Cursos gratuitos de cuidados críticos — CCW Academy</title>
+  <script src="./idioma.js"></script>
   <meta name="description" content="Cursos gratuitos en línea de cuidados intensivos, cardiología, ventilación, sepsis y educación médica, con enlace a cada organizador." />
   <link rel="canonical" href="https://ccwacademy.org/cursos.html" />
   <link rel="icon" type="image/jpeg" href="./IMG_5085.jpg" />
@@ -147,7 +148,7 @@
   }
   function render(){
     const w = norm($('q').value).split(/\s+/).filter(Boolean);
-    const r = D.filter(d => w.every(x => norm(`${d.titulo} ${d.organizador} ${d.tema}`).includes(x)) && ids.every(i => !$(i).value || d[i] === $(i).value));
+    const r = D.filter(d => w.every(x => norm(`${d.titulo} ${d.organizador} ${d.tema} ${window.T(d.tema)}`).includes(x)) && ids.every(i => !$(i).value || d[i] === $(i).value));
     $('list').replaceChildren(...r.map(card));
     if (!r.length) $('list').append(el('p','empty', D.length ? 'No hay cursos de la muestra con esos filtros.' : 'No se pudo cargar la lista. Recarga la página.'));
     $('count').textContent = r.length === 1 ? '1 curso' : `${r.length} cursos`;

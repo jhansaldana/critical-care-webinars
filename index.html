@@ -1044,7 +1044,7 @@ html{
   <li><a href="./cursos.html">Cursos gratuitos</a></li>
   <li><a href="./recursos.html">Resources</a></li>
   <li>
-    <a href="https://docs.google.com/forms/d/e/1FAIpQLSdizJIkDVITCFaOwHpWj-Z21Y1W_OTLI3s7r-e69eiobcmNlA/viewform?usp=sf_link"
+    <a href="https://wa.me/51921911149?text=Hola%2C%20quiero%20proponer%20un%20evento%20para%20CCW%20Academy.%0AT%C3%ADtulo%3A%20%0AFecha%20y%20hora%20%28con%20pa%C3%ADs%29%3A%20%0AOrganizador%3A%20%0AEnlace%3A%20"
    target="_blank"
    rel="noopener noreferrer"
    class="submit-event-link">
@@ -2135,6 +2135,7 @@ document.getElementById('archiveBlock').style.display = hasArchive ? 'block' : '
 }
 
       document.addEventListener('DOMContentLoaded', () => {
+        if (IDIOMA === 'en') document.querySelector('.submit-event-link').href = 'https://wa.me/51921911149?text=Hello%2C%20I%27d%20like%20to%20submit%20an%20event%20to%20CCW%20Academy.%0ATitle%3A%20%0ADate%20and%20time%20%28with%20country%29%3A%20%0AOrganizer%3A%20%0ALink%3A%20';
         document.getElementById('reloadBtn').onclick = () => { loadAll(); };
         updateTimeModeUI();
         document.getElementById('toggleLocalTimeBtn').onclick = () => {

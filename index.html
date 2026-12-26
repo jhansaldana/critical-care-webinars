@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>CCW Academy — Critical Care Webinars</title>
   <script src="./idioma.js"></script>
+  <script src="./temas.js"></script>
   <meta name="description" content="CCW Academy centraliza webinars y eventos académicos gratuitos de cuidados críticos, ECMO, simulación clínica y medicina de urgencias, con horarios convertidos automáticamente a Lima, Perú (GMT-5)." />
   <link rel="canonical" href="https://ccwacademy.org/" />
   <link rel="icon" type="image/jpeg" href="./IMG_5085.jpg" />
@@ -2036,7 +2037,7 @@ const WEEKS = getDynamicWeeks();
         const html = `
               <div class="event-time">${disp.time}</div>
               <div class="event-body">
-                <div class="category-tag">${ev.category || 'General'}</div>
+                <div class="category-tag">${TEMAS(ev.category) || 'General'}</div>
                 <div class="event-title">
   ${ev.title}
   ${ongoing ? '<span class="badge badge-ongoing">Ongoing</span>' : ''}
@@ -2535,7 +2536,7 @@ function isOngoingEvent(ev) {
           const okDay = showTodayOnly
             ? (getDisplayInfo(ev).date === todayStr)
             : ((selectedDay === 'all') || ev.date === selectedDay);
-          const hay = [ev.title, ev.organizer, ev.category].filter(Boolean).join(' ').toLowerCase();
+          const hay = [ev.title, ev.organizer, ev.category, TEMAS_BUSCAR(ev.category)].filter(Boolean).join(' ').toLowerCase();
           const okSearch = !search || hay.includes(search);
           const evLang = (ev.language || '').trim();
           const okLang = (langVal === '__ALL__') || evLang === langVal;
@@ -2627,10 +2628,10 @@ function isOngoingEvent(ev) {
     const uid = `${ev.date}-${ev.time}-${uidTitle}@criticalcarewebinars`;
 
     const description = [
-      ev.organizer ? `Organizer: ${ev.organizer}` : "",
-      ev.category ? `Category: ${ev.category}` : "",
-      ev.language ? `Language: ${ev.language}` : "",
-      ev.link ? `Link: ${ev.link}` : ""
+      ev.organizer ? `${IDIOMA === 'es' ? 'Organizador' : 'Organizer'}: ${ev.organizer}` : "",
+      ev.category ? `${IDIOMA === 'es' ? 'Tema' : 'Topic'}: ${TEMAS(ev.category)}` : "",
+      ev.language ? `${IDIOMA === 'es' ? 'Idioma' : 'Language'}: ${T(ev.language)}` : "",
+      ev.link ? `${IDIOMA === 'es' ? 'Enlace' : 'Link'}: ${ev.link}` : ""
     ].filter(Boolean).join("\\n");
 
     lines.push("BEGIN:VEVENT");

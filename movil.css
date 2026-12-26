@@ -29,7 +29,7 @@
 
   html.m-otra .filters{ display:flex !important; flex-wrap:nowrap; align-items:stretch; gap:8px; overflow-x:auto; background:none; border:0; border-radius:0; margin:0 -20px 10px; padding:2px 20px; scrollbar-width:none; }
   html.m-otra main{ position:relative; }
-  html.mp-videoteca main,html.mp-cursos main{ padding-top:62px; }
+  html.mp-videoteca main,html.mp-cursos main,html.mp-congresos main{ padding-top:62px; }
   html.m-otra .filters label{ flex:none; font-size:0; gap:0; }
   html.m-otra .filters .wide{ position:absolute; top:0; left:0; right:0; }
   html.m-otra .filters input{ height:50px; border:0; border-radius:14px; padding:0 14px 0 44px; font-size:16px; background:var(--m-field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23b4b0cb' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M16.500 16.500L21 21'/%3E%3C/svg%3E") no-repeat 14px center; }
@@ -75,6 +75,15 @@
   html.mp-cursos .video{ display:flex; flex-direction:column; align-items:stretch; gap:12px; border:0; border-radius:20px; background:var(--m-card) !important; padding:18px 20px; margin-bottom:12px; }
   html.mp-cursos .video h2{ font-size:18px; line-height:24px; }
   html.mp-cursos .actions{ margin:0; } html.mp-cursos .actions .watch{ min-height:46px; display:flex; align-items:center; justify-content:center; padding:0; font-size:15px; }
+
+  /* Congresos: tarjetas con fecha y dos botones */
+  html.mp-congresos .video{ display:flex; flex-direction:column; align-items:stretch; gap:14px; border:0; border-radius:20px; background:var(--m-card) !important; padding:18px 20px; margin-bottom:12px; }
+  html.mp-congresos .video h3{ font-size:18px; line-height:24px; overflow-wrap:break-word; }
+  html.mp-congresos .grupo{ padding:14px 0 10px; font-size:18px; line-height:24px; }
+  html.mp-congresos .cuando{ font-size:14px; line-height:19px; color:var(--m-gold2); }
+  html.mp-congresos .por{ font-size:15px; line-height:21px; } html.mp-congresos .plazo{ font-size:14px; line-height:19px; }
+  html.mp-congresos .actions{ display:flex; flex-direction:row-reverse; gap:10px; margin:0; }
+  html.mp-congresos .actions>*{ flex:1 1 0; min-width:0; min-height:46px; padding:4px 8px; display:flex; align-items:center; justify-content:center; white-space:normal; font-size:15px; line-height:19px; }
 
   html.m-inicio{ scroll-behavior:auto !important; }
   /* Portada: las pantallas nuevas reemplazan a la vista de computadora */

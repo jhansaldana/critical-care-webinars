@@ -33,7 +33,8 @@ function interior(){
   raiz.classList.add('m-otra', 'mp-' + pagina);
   const hacer = (tag, cls, html) => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; return e; }, $ = s => document.querySelector(s);
   if (pagina !== 'videoteca' && pagina !== 'cursos') {
-    const a = hacer('a', 'm-atras', `${I.volver}<span data-original>${L('Más', 'More')}</span>`); a.href = './index.html#mas'; $('header').before(a); return;
+    const a = hacer('a', 'm-atras', `${I.volver}<span data-original>${L('Más', 'More')}</span>`); a.href = './index.html#mas'; $('header').before(a);
+    if (pagina !== 'congresos') return;
   }
   const form = $('#filters'), sel = [...form.querySelectorAll('select')], clear = $('#clear'), lista = $('#list');
   // En celular, cada filtro muestra su propio nombre en vez de «Todos»
@@ -52,6 +53,7 @@ function interior(){
   document.addEventListener('DOMContentLoaded', pronto); // después de traducir
   if (document.fonts) document.fonts.addEventListener('loadingdone', pronto);
 
+  if (pagina === 'congresos') return;
   if (pagina === 'cursos') {
     const u = 'https://simulamos.tiendup.com/curso/introduccion-a-la-ensenanza-basada-en-simulacion-clinica';
     const p = hacer('section', 'm-promo', `<div class="m-tarjeta borde"><h2 data-original>${L('20 % de descuento en Simulamos', '20% off at Simulamos')}</h2><p data-original>${L('Curso de pago: Introducción a la Enseñanza Basada en Simulación Clínica, del Dr. Federico Ferrero.', 'Paid course, in Spanish: introduction to simulation-based teaching, by Dr. Federico Ferrero.')}</p><div class="m-dos"><button type="button" class="m-boton linea" data-original>${L('Copiar CCW20', 'Copy CCW20')}</button><a class="m-boton" href="${u}" target="_blank" rel="noopener noreferrer" data-original>${L('Ver el curso', 'See the course')}</a></div></div>`);
@@ -161,6 +163,18 @@ function nombreDia(d, hoy){
 }
 
 // ---- Hoy ----
+// Próximo congreso recomendado: la lista se pide aparte, para no retrasar la agenda
+let pidioCongresos = false;
+function proximoCongreso(){
+  if (!window.CONGRESOS) {
+    if (!pidioCongresos) { pidioCongresos = true; const s = document.createElement('script'); s.src = './congresos-datos.js'; s.onload = () => { if (pant === 'hoy') pintar(); }; document.head.append(s); }
+    return '';
+  }
+  const hoy = new Date().toLocaleDateString('en-CA'), c = window.CONGRESOS.filter(d => d.g !== 'curso' && d.i >= hoy)[0]; if (!c) return '';
+  const D = s => new Date(s + 'T12:00:00'), a = D(c.i), b = D(c.f), m = (d, o) => d.toLocaleDateString(loc, o).toLowerCase();
+  const r = es ? (a.getMonth() === b.getMonth() ? `${a.getDate()} al ${b.getDate()} de ${m(b, {month:'long'})}` : `${a.getDate()} de ${m(a, {month:'long'})} al ${b.getDate()} de ${m(b, {month:'long'})}`) : new Intl.DateTimeFormat(loc, {day:'numeric', month:'long'}).formatRange(a, b);
+  return `<section class="m-tarjeta"><span class="m-dim" data-original>${L('Próximo congreso recomendado', 'Next recommended conference')}</span><h2 data-original>${esc(c.t)}</h2><p class="m-dim" data-original>${esc(`${r} · ${c.sede[es ? 0 : 1]}`)}</p><a class="m-texto" style="display:flex;align-items:center" href="./congresos.html">${L('Ver todos los recomendados', 'See all recommendations')}</a></section>`;
+}
 function pintarHoy(){
   const hoy = getTodayStrForMode(), deHoy = events.filter(e => ver(e).date === hoy).sort((a, b) => inst(a) - inst(b));
   const sig = events.filter(e => inst(e) > Date.now()).sort((a, b) => inst(a) - inst(b))[0];
@@ -178,6 +192,7 @@ function pintarHoy(){
 <div class="m-dos">${u ? `<a class="lleno" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${L('Unirme', 'Join')}</a>` : `<a class="lleno" href="#evento=${id}">${L('Ver detalles', 'See details')}</a>`}<button type="button" class="vacio" data-cal="${esc(eventUrlId(heroe))}">${L('Al calendario', 'Add to calendar')}</button></div></section>`;
   } else h += `<section class="m-tarjeta"><h2>${L('No quedan webinars esta semana', 'No more webinars this week')}</h2><p class="m-dim">${L('La nueva agenda sale el domingo a las 20:00, hora de Lima.', 'The new schedule opens on Sunday at 20:00, Lima time.')}</p><a class="m-boton" href="./videoteca.html">${L('Ver la videoteca', 'Go to the video library')}</a></section>`;
   if (lista.length || ya) h += `<div class="m-lista">${dia !== hoy && lista.length ? `<h2 data-original>${nombreDia(dia, hoy)}</h2>` : ''}${lista.map(e => fila(e)).join('')}${ya ? `<div class="m-nada" style="padding:4px 0"><button type="button" class="m-texto" data-a="hoy-agenda">${L(`Ver ${ya === 1 ? 'la sesión' : `las ${ya} sesiones`} de hoy que ya ${ya === 1 ? 'terminó' : 'terminaron'}`, `See today’s ${ya} ended ${ya === 1 ? 'session' : 'sessions'}`)}</button></div>` : ''}</div>`;
+  h += proximoCongreso();
   h += `<section class="m-tarjeta borde"><h2>${L('20 % de descuento en Simulamos', '20% off at Simulamos')}</h2><p class="m-dim">${L('Curso de enseñanza basada en simulación clínica, con el código CCW20.', 'Simulation-based teaching course (in Spanish), with code CCW20.')}</p><button type="button" class="m-texto" data-a="simulamos">${L('Ver beneficio', 'See the offer')}</button></section></div>`;
   vista.innerHTML = h;
 }
@@ -249,7 +264,7 @@ function pintarMas(){
   const prop = document.querySelector('.submit-event-link').href, a = (u, n, d, fuera) => `<a href="${u}"${fuera ? ' target="_blank" rel="noopener noreferrer"' : ''}><span data-original>${n}</span>${d ? `<span data-original>${d}</span>` : ''}</a>`;
   vista.innerHTML = `<div class="m-pila"><h1 tabindex="-1">${L('Más', 'More')}</h1><div class="m-menu">
 <button type="button" data-a="guardados"><span>${L('Eventos guardados', 'Saved events')}</span><span>${[...guardados].filter(buscarEv).length}</span></button>
-${a('./recursos.html', L('Recursos', 'Resources'))}${a(esc(prop), L('Proponer un evento', 'Submit an event'), 'WhatsApp', 1)}${a('https://chat.whatsapp.com/EoX5VRcvvAVIYwllDUgN9p', L('Comunidad CCW', 'CCW community'), 'WhatsApp', 1)}${a('./acerca.html', L('Acerca de CCW', 'About CCW'))}${a('./apoyar.html', L('Apoyar a CCW', 'Support CCW'))}
+${a('./congresos.html', L('Congresos y cursos recomendados', 'Recommended conferences and courses'))}${a('./recursos.html', L('Recursos', 'Resources'))}${a(esc(prop), L('Proponer un evento', 'Submit an event'), 'WhatsApp', 1)}${a('https://chat.whatsapp.com/EoX5VRcvvAVIYwllDUgN9p', L('Comunidad CCW', 'CCW community'), 'WhatsApp', 1)}${a('./acerca.html', L('Acerca de CCW', 'About CCW'))}${a('./apoyar.html', L('Apoyar a CCW', 'Support CCW'))}
 <button type="button" data-a="idioma"><span data-original>${L('Idioma', 'Language')}</span><span data-original>${es ? 'Español' : 'English'}</span></button>
 <button type="button" data-a="zona"><span data-original>${L('Horarios', 'Times')}</span><span data-original>${horario()}</span></button></div></div>`;
 }

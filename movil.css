@@ -1,7 +1,7 @@
 /* Vista de celular: barra inferior en todas las páginas y pantallas Hoy, Agenda, Evento y Más en la portada. En computadora no cambia nada. */
 .m-app,.m-nav,.m-temas,.m-promo,.m-atras{ display:none; }
 @media (max-width:720px){
-  html.m{ --m-bg:#10132a; --m-bar:#181c3a; --m-card:#1a1f40; --m-field:#1e2347; --m-line:#2a2f57; --m-edge:#4a518a; --m-ink:#ece7d8; --m-dim:#b4b0cb;
+  html.m{ --m-bg:#10132a; --m-bar:#181c3a; --m-card:#1a1f40; --m-field:#1e2347; --m-line:#2a2f57; --m-edge:#4a518a; --m-ink:#ece7d8; --m-dim:#c2bed6;
     --m-gold:#c9a15f; --m-gold2:#e3be80; --m-dark:#14162a; --m-live:#8fc4a6; --m-alto:calc(68px + env(safe-area-inset-bottom));
     --m-letra:Figtree,system-ui,-apple-system,"Segoe UI",sans-serif; --m-num:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace; }
   html.m body{ padding-bottom:calc(var(--m-alto) + 16px); }
@@ -107,7 +107,7 @@
 
   .m-marca{ display:flex; align-items:center; gap:12px; }
   .m-marca img{ width:44px; height:44px; border-radius:12px; object-fit:cover; }
-  .m-marca b{ flex:1; font-size:17px; font-weight:700; }
+  .m-marca .n{ flex:1; min-width:0; } .m-marca b{ display:block; font-size:17px; font-weight:700; } .m-marca .n span{ display:block; color:var(--m-dim); font-size:13px; line-height:17px; }
   .m-idioma{ min-width:48px; height:44px; border:1px solid var(--m-edge); border-radius:12px; background:none; color:var(--m-ink); font-size:14px; font-weight:700; }
 
   .m-dia{ display:block; width:100%; height:auto; }

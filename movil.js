@@ -100,7 +100,7 @@ const diaLargo = d => { const s = fecha(d, {weekday:'long', day:'numeric', month
 const otraZona = new Date().getTimezoneOffset() !== 300;
 const horario = () => timeMode === 'lima' ? L('Hora de Lima', 'Lima time') : L('Tu hora local', 'Your local time');
 const anteriores = () => archive.prev ? archive.prev.flat : [];
-const buscarEv = id => [...events, ...anteriores()].find(e => eventUrlId(e) === id);
+const buscarEv = id => [...events, ...proximos, ...anteriores()].find(e => eventUrlId(e) === id);
 
 // Guardados: quedan solo en este celular
 const KG = 'ccw_guardados';
@@ -122,7 +122,7 @@ app.innerHTML = '<main id="m-vista"></main><div id="m-extra"><div id="m-invitar"
 nav.before(app);
 const vista = app.querySelector('#m-vista'), extra = app.querySelector('#m-extra');
 let estado = 'cargando', pant = '', idEv = '', previa = false, scrolls = {};
-const f = { semana:'current', dia:null, q:'', lang:'', cert:false, guard:false, tema:'' };
+const f = { semana:'siete', dia:null, q:'', lang:'', cert:false, guard:false, tema:'' };
 
 function fila(ev, conFecha){
   const d = ver(ev), v = vivo(ev), p = pasado(ev);
@@ -177,13 +177,13 @@ function proximoCongreso(){
 }
 function pintarHoy(){
   const hoy = getTodayStrForMode(), deHoy = events.filter(e => ver(e).date === hoy).sort((a, b) => inst(a) - inst(b));
-  const sig = events.filter(e => inst(e) > Date.now()).sort((a, b) => inst(a) - inst(b))[0];
-  const enVivo = events.filter(vivo).sort((a, b) => inst(b) - inst(a));
+  const sig = proximos.filter(e => inst(e) > Date.now()).sort((a, b) => inst(a) - inst(b))[0];
+  const enVivo = proximos.filter(vivo).sort((a, b) => inst(b) - inst(a));
   const heroe = sig && ver(sig).date === hoy ? sig : enVivo[0] || sig;
-  const n = deHoy.length, resumen = L(`${n} ${n === 1 ? 'sesión' : 'sesiones'} hoy, ${events.length} esta semana. ${horario()}.`, `${n} ${n === 1 ? 'session' : 'sessions'} today, ${events.length} this week. ${horario()}.`);
-  const dia = heroe ? ver(heroe).date : hoy, del = dia === hoy ? deHoy : events.filter(e => ver(e).date === dia);
+  const n = deHoy.length, resumen = L(`${n} ${n === 1 ? 'sesión' : 'sesiones'} hoy, ${proximos.length} en los próximos 7 días. ${horario()}.`, `${n} ${n === 1 ? 'session' : 'sessions'} today, ${proximos.length} in the next 7 days. ${horario()}.`);
+  const dia = heroe ? ver(heroe).date : hoy, del = dia === hoy ? deHoy : proximos.filter(e => ver(e).date === dia);
   const lista = [...new Set([...enVivo, ...del.filter(e => !pasado(e))])].filter(e => e !== heroe).sort((a, b) => inst(a) - inst(b)), ya = deHoy.filter(pasado).length;
-  let h = `<div class="m-pila"><div class="m-marca"><img src="./IMG_5085.jpg" alt=""><b data-original>CCW Academy</b><button type="button" class="m-idioma" data-a="idioma" aria-label="${L('Cambiar a inglés', 'Switch to Spanish')}">${es ? 'ES' : 'EN'}</button></div>
+  let h = `<div class="m-pila"><div class="m-marca"><img src="./IMG_5085.jpg" alt=""><div class="n"><b data-original>CCW Academy</b><span data-original>${L('Cuidados críticos de todo el mundo, en un solo lugar', 'Critical care education worldwide, in one place')}</span></div><button type="button" class="m-idioma" data-a="idioma" aria-label="${L('Cambiar a inglés', 'Switch to Spanish')}">${es ? 'ES' : 'EN'}</button></div>
 <div><h1 tabindex="-1" data-original>${diaLargo(hoy)}</h1><div class="m-sub"><span class="m-dim" data-original>${resumen}</span>${zonaBtn()}</div></div>${deHoy.some(e => !pasado(e)) ? linea(deHoy) : ''}`;
   if (heroe) {
     const v = vivo(heroe), d = ver(heroe), u = enlace(heroe), id = encodeURIComponent(eventUrlId(heroe));
@@ -192,6 +192,7 @@ function pintarHoy(){
 <div class="m-dos">${u ? `<a class="lleno" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${L('Unirme', 'Join')}</a>` : `<a class="lleno" href="#evento=${id}">${L('Ver detalles', 'See details')}</a>`}<button type="button" class="vacio" data-cal="${esc(eventUrlId(heroe))}">${L('Al calendario', 'Add to calendar')}</button></div></section>`;
   } else h += `<section class="m-tarjeta"><h2>${L('No quedan webinars esta semana', 'No more webinars this week')}</h2><p class="m-dim">${L('La nueva agenda sale el domingo a las 20:00, hora de Lima.', 'The new schedule opens on Sunday at 20:00, Lima time.')}</p><a class="m-boton" href="./videoteca.html">${L('Ver la videoteca', 'Go to the video library')}</a></section>`;
   if (lista.length || ya) h += `<div class="m-lista">${dia !== hoy && lista.length ? `<h2 data-original>${nombreDia(dia, hoy)}</h2>` : ''}${lista.map(e => fila(e)).join('')}${ya ? `<div class="m-nada" style="padding:4px 0"><button type="button" class="m-texto" data-a="hoy-agenda">${L(`Ver ${ya === 1 ? 'la sesión' : `las ${ya} sesiones`} de hoy que ya ${ya === 1 ? 'terminó' : 'terminaron'}`, `See today’s ${ya} ended ${ya === 1 ? 'session' : 'sessions'}`)}</button></div>` : ''}</div>`;
+  h += `<section class="m-tarjeta"><h2 data-original>${L('Únete a la comunidad CCW', 'Join the CCW community')}</h2><p class="m-dim" data-original>${L('Avisos de webinars y conversación con colegas.', 'Webinar alerts and conversation with colleagues.')}</p><div class="m-dos"><a class="m-boton" href="https://chat.whatsapp.com/EoX5VRcvvAVIYwllDUgN9p" target="_blank" rel="noopener noreferrer" data-original>WhatsApp</a><a class="m-boton linea" href="https://www.instagram.com/ccw_criticalcare/" target="_blank" rel="noopener noreferrer" data-original>Instagram</a></div></section>`;
   h += `<section class="m-tarjeta"><h2 data-original>${L('Boletín gratuito de CCW', 'Free CCW newsletter')}</h2><p class="m-dim" data-original>${L('Evidencia en cuidados intensivos y los webinars de la semana, en tu correo.', 'Critical care evidence and the week’s webinars, in your inbox. In Spanish.')}</p><a class="m-texto" style="display:flex;align-items:center" href="https://jhansaldana.substack.com/subscribe" target="_blank" rel="noopener noreferrer" data-original>${L('Recibir el boletín', 'Get the newsletter')}</a></section>`;
   h += proximoCongreso();
   h += `<section class="m-tarjeta"><span class="m-dim" data-original>${L('Ruta de aprendizaje', 'Learning path')}</span><h2 data-original>${L('Ventilación mecánica: de cero a SDRA', 'Mechanical ventilation: from zero to ARDS')}</h2><p class="m-dim" data-original>${L('10 videos en orden, con una pregunta para cada paso.', '10 videos in order, with a question for each step. In Spanish.')}</p><a class="m-texto" style="display:flex;align-items:center" href="./ruta-ventilacion.html" data-original>${L('Empezar la ruta', 'Start the path')}</a></section>`;
@@ -200,10 +201,10 @@ function pintarHoy(){
 }
 
 // ---- Agenda ----
-const base = () => f.semana === 'prev' ? anteriores() : events;
+const base = () => f.semana === 'prev' ? anteriores() : f.guard ? [...new Set([...events, ...proximos])] : f.semana === 'siete' ? proximos : events;
 const amplia = () => !!(f.q.trim() || f.guard || f.tema); // estas búsquedas recorren toda la semana
 function diasSemana(){
-  const w = WEEKS.find(x => x.key === f.semana), s = new Set(Object.keys(w.dayNames));
+  const w = WEEKS.find(x => x.key === f.semana), s = new Set(w ? Object.keys(w.dayNames) : []);
   base().forEach(e => s.add(ver(e).date));
   return [...s].sort();
 }
@@ -225,12 +226,13 @@ function pintarAgenda(){
   const cuenta = {}; base().forEach(e => TEMAS(e.category).split(' · ').filter(Boolean).forEach(t => cuenta[t] = (cuenta[t] || 0) + 1));
   if (f.tema && !cuenta[f.tema]) f.tema = '';
   const btn = (k, on, t) => `<button type="button" data-f="${k}" aria-pressed="${on}">${t}</button>`;
-  vista.innerHTML = `<div class="m-pila"><div><h1 tabindex="-1">${L('Agenda', 'Schedule')}</h1><div class="m-sub"><span class="m-dim" data-original>${esc(tr(w.label).replace(/(,| de) \d{4}$/, ''))}. ${horario()}.</span>${zonaBtn()}</div></div>
+  vista.innerHTML = `<div class="m-pila"><div><h1 tabindex="-1">${L('Agenda', 'Schedule')}</h1><div class="m-sub"><span class="m-dim" data-original>${w ? esc(tr(w.label).replace(/(,| de) \d{4}$/, '')) : L('Lo que viene, sin los que ya terminaron', 'What’s ahead, without ended sessions')}. ${horario()}.</span>${zonaBtn()}</div></div>
+${f.semana === 'prev' ? '' : `<div class="m-filtros m-que" role="group" aria-label="${L('Qué mostrar', 'What to show')}">${[['siete', L('Próximos 7 días', 'Next 7 days')], ['current', L('Semana completa', 'Full week')]].map(([k, t]) => `<button type="button" data-s="${k}" aria-pressed="${f.semana === k}" data-original>${t}</button>`).join('')}</div>`}
 <div class="m-dias" role="group" aria-label="${L('Elegir día', 'Choose a day')}">${dias.map(d => `<button type="button" data-d="${d}" class="${d === hoy ? 'hoy' : d < hoy ? 'ido' : ''}" aria-label="${diaLargo(d)}"><span data-original>${fecha(d, {weekday:'short'}).replace('.', '').slice(0, 3)}</span><b>${+d.slice(8)}</b></button>`).join('')}</div>
-<label class="m-buscar">${I.lupa}<input type="search" id="m-q" autocomplete="off" aria-label="${L('Buscar en la semana', 'Search this week')}" placeholder="${L('Buscar en la semana', 'Search this week')}" value="${esc(f.q)}"></label>
+<label class="m-buscar">${I.lupa}<input type="search" id="m-q" autocomplete="off" aria-label="${L('Buscar en la agenda', 'Search the schedule')}" placeholder="${L('Buscar en la agenda', 'Search the schedule')}" value="${esc(f.q)}"></label>
 <div class="m-filtros" role="group" aria-label="${L('Filtros', 'Filters')}">${btn('guard', f.guard, L('Guardados', 'Saved'))}<select id="m-tema" class="${f.tema ? 'puesto' : ''}" aria-label="${L('Tema', 'Topic')}"><option value="">${L('Tema', 'Topic')}</option>${Object.keys(cuenta).sort((a, b) => a.localeCompare(b, loc)).map(t => `<option data-original value="${esc(t)}"${t === f.tema ? ' selected' : ''}>${esc(t)} (${cuenta[t]})</option>`).join('')}</select>${langs.map(l => btn('lang:' + l, f.lang === l, esc(tr(l)))).join('')}${btn('cert', f.cert, L('Con certificado', 'Certificate'))}</div>
 <div class="m-lista" id="m-lista"></div>
-<button type="button" class="m-texto" data-a="semana">${f.semana === 'prev' ? L('Volver a esta semana', 'Back to this week') : anteriores().length ? L('Ver la semana anterior', 'See last week') : ''}</button></div>`;
+<button type="button" class="m-texto" data-a="semana">${f.semana === 'prev' ? L('Volver a lo próximo', 'Back to upcoming') : anteriores().length ? L('Ver la semana anterior', 'See last week') : ''}</button></div>`;
   pintarLista();
 }
 function pintarLista(){
@@ -300,7 +302,7 @@ const quitar = () => Object.assign(f, {q:'', lang:'', cert:false, guard:false, t
 // Tocar otra vez la pestaña abierta vuelve arriba; en Agenda, además, al día de hoy
 nav.addEventListener('click', e => {
   const a = e.target.closest('a'); if (!a || a.dataset.k !== pant) return;
-  if (pant === 'agenda') { quitar(); f.semana = 'current'; f.dia = null; pintar(); }
+  if (pant === 'agenda') { quitar(); f.semana = 'siete'; f.dia = null; pintar(); }
   scrollTo(0, 0);
 });
 app.addEventListener('click', e => {
@@ -312,6 +314,7 @@ app.addEventListener('click', e => {
     return;
   }
   if (D.cal) { const ev = buscarEv(D.cal); if (ev) exportICS([ev], `event-${ev.date}-${ev.time.replace(':', '')}.ics`); return; }
+  if (D.s) { quitar(); f.semana = D.s; f.dia = null; pintarAgenda(); vista.querySelector(`[data-s="${D.s}"]`).focus({preventScroll:true}); return; }
   if (D.d) {
     f.dia = D.d;
     if (amplia()) { f.q = ''; f.guard = false; f.tema = ''; pintarAgenda(); vista.querySelector(`[data-d="${D.d}"]`).focus({preventScroll:true}); } else pintarLista();
@@ -329,7 +332,7 @@ app.addEventListener('click', e => {
     case 'hoy-agenda': quitar(); f.semana = 'current'; f.dia = getTodayStrForMode(); location.hash = '#agenda'; break;
     case 'guardados': quitar(); f.semana = 'current'; f.guard = true; location.hash = '#agenda'; break;
     case 'limpiar': quitar(); pintarAgenda(); break;
-    case 'semana': quitar(); f.semana = f.semana === 'prev' ? 'current' : 'prev'; f.dia = null; pintarAgenda(); scrollTo(0, 0); break;
+    case 'semana': quitar(); f.semana = f.semana === 'prev' ? 'siete' : 'prev'; f.dia = null; pintarAgenda(); scrollTo(0, 0); break;
     case 'volver': if (previa) history.back(); else location.hash = '#hoy'; break;
     case 'reintentar': estado = 'cargando'; pintar(); loadAll(); break;
   }

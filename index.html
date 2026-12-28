@@ -1559,7 +1559,9 @@ function getField(row, keys) {
          const date = normalizeDate(rawDate);
          const time = normalizeTime(rawTime || rawDate);
           const title = getField(row, ["title", "título", "titulo", "tema", "subject"]);
-          const link = getField(row, ["link", "enlace", "url"]);
+          const rawLink = String(getField(row, ["link", "enlace", "url"]) || '').trim();
+          // Solo direcciones reales: textos como "NA" o "No especificado" no deben volverse enlaces
+          const link = /^https?:\/\/[^\s"<>]+$/i.test(rawLink) ? rawLink : /^www\.[^\s"<>]+$/i.test(rawLink) ? 'https://' + rawLink : '';
           const organizer = getField(row, ["organizer", "organizador", "host", "org", "institucion", "institución"]);
           const category = getField(row, ["category", "categoría", "categoria", "especialidad"]);
           const language = getField(row, ["language", "idioma", "lang"]);

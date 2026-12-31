@@ -164,6 +164,7 @@ Repositorio educativo de escenarios de simulación y materiales docentes (no es 
 Ver escenarios → = Browse scenarios →
 Simulador interactivo de reanimación para practicar emergencias. = Interactive resuscitation simulator for emergency practice.
 Probar → = Try it →
+Simulador de guardia nocturna para internos y residentes: prioriza llamadas de sala y decide cuándo pedir ayuda. En inglés. Un caso gratis sin registro; el resto, con suscripción. Revisión clínica independiente pendiente. = Night on-call simulator for interns and residents: prioritize ward calls and decide when to ask for help. In English. One free case without signing up; the rest requires a subscription. Independent clinical review pending.
 Escenarios de paro (ACLS/PALS) con casos realistas. = Code blue scenarios (ACLS/PALS) with realistic cases.
 Simulador interactivo de ECG para practicar ritmos. = Interactive ECG simulator for rhythm training.
 Visitar → = Visit →

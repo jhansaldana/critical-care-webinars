@@ -34,7 +34,7 @@ function interior(){
   const hacer = (tag, cls, html) => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; return e; }, $ = s => document.querySelector(s);
   if (pagina !== 'videoteca' && pagina !== 'cursos') {
     const ruta = pagina.startsWith('ruta-'), a = hacer('a', 'm-atras', `${I.volver}<span data-original>${ruta ? L('Videoteca', 'Videos') : L('Más', 'More')}</span>`); a.href = ruta ? './videoteca.html' : './index.html#mas'; $('header').before(a);
-    if (pagina !== 'congresos') return;
+    if (pagina !== 'congresos' && pagina !== 'guias') return;
   }
   const form = $('#filters'), sel = [...form.querySelectorAll('select')], clear = $('#clear'), lista = $('#list');
   // En celular, cada filtro muestra su propio nombre en vez de «Todos»
@@ -53,7 +53,7 @@ function interior(){
   document.addEventListener('DOMContentLoaded', pronto); // después de traducir
   if (document.fonts) document.fonts.addEventListener('loadingdone', pronto);
 
-  if (pagina === 'congresos') return;
+  if (pagina === 'congresos' || pagina === 'guias') return;
   if (pagina === 'cursos') {
     const u = 'https://simulamos.tiendup.com/curso/introduccion-a-la-ensenanza-basada-en-simulacion-clinica';
     const p = hacer('section', 'm-promo', `<div class="m-tarjeta borde"><h2 data-original>${L('20 % de descuento en Simulamos', '20% off at Simulamos')}</h2><p data-original>${L('Curso de pago: Introducción a la Enseñanza Basada en Simulación Clínica, del Dr. Federico Ferrero.', 'Paid course, in Spanish: introduction to simulation-based teaching, by Dr. Federico Ferrero.')}</p><div class="m-dos"><button type="button" class="m-boton linea" data-original>${L('Copiar CCW20', 'Copy CCW20')}</button><a class="m-boton" href="${u}" target="_blank" rel="noopener noreferrer" data-original>${L('Ver el curso', 'See the course')}</a></div></div>`);
@@ -268,7 +268,7 @@ function pintarMas(){
   const prop = document.querySelector('.submit-event-link').href, a = (u, n, d, fuera) => `<a href="${u}"${fuera ? ' target="_blank" rel="noopener noreferrer"' : ''}><span data-original>${n}</span>${d ? `<span data-original>${d}</span>` : ''}</a>`;
   vista.innerHTML = `<div class="m-pila"><h1 tabindex="-1">${L('Más', 'More')}</h1><div class="m-menu">
 <button type="button" data-a="guardados"><span>${L('Eventos guardados', 'Saved events')}</span><span>${[...guardados].filter(buscarEv).length}</span></button>
-${a('./congresos.html', L('Congresos y cursos recomendados', 'Recommended conferences and courses'))}${a('./recursos.html', L('Recursos', 'Resources'))}${a(esc(prop), L('Proponer un evento', 'Submit an event'), 'WhatsApp', 1)}${a('https://chat.whatsapp.com/EoX5VRcvvAVIYwllDUgN9p', L('Comunidad CCW', 'CCW community'), 'WhatsApp', 1)}${a('https://jhansaldana.substack.com/subscribe', L('Boletín gratuito', 'Free newsletter'), L('Correo', 'Email'), 1)}${a('./acerca.html', L('Acerca de CCW', 'About CCW'))}${a('./apoyar.html', L('Apoyar a CCW', 'Support CCW'))}
+${a('./congresos.html', L('Congresos y cursos recomendados', 'Recommended conferences and courses'))}${a('./guias.html', L('Guías 2026 de cuidados críticos', '2026 critical care guidelines'))}${a('./recursos.html', L('Recursos', 'Resources'))}${a(esc(prop), L('Proponer un evento', 'Submit an event'), 'WhatsApp', 1)}${a('https://chat.whatsapp.com/EoX5VRcvvAVIYwllDUgN9p', L('Comunidad CCW', 'CCW community'), 'WhatsApp', 1)}${a('https://jhansaldana.substack.com/subscribe', L('Boletín gratuito', 'Free newsletter'), L('Correo', 'Email'), 1)}${a('./acerca.html', L('Acerca de CCW', 'About CCW'))}${a('./apoyar.html', L('Apoyar a CCW', 'Support CCW'))}
 <button type="button" data-a="idioma"><span data-original>${L('Idioma', 'Language')}</span><span data-original>${es ? 'Español' : 'English'}</span></button>
 <button type="button" data-a="zona"><span data-original>${L('Horarios', 'Times')}</span><span data-original>${horario()}</span></button></div></div>`;
 }
